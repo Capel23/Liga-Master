@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liga Master - Registro de Jugadores</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Liga Master</h1>
+            <p>Sistema de Gestion de Jugadores - Ojeador</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Formulario de Registro -->
+            <div class="card">
+                <h2>Registro de Jugador</h2>
+                <form th:action="@{/jugadores/registrar}" method="post" th:object="${jugador}">
+                    <div class="form-group">
+                        <label for="nombre">Nombre del Jugador</label>
+                        <input type="text" id="nombre" th:field="*{nombre}" placeholder="Ej: Cristiano Ronaldo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="posicion">Posicion</label>
+                        <select id="posicion" th:field="*{posicion}" required>
+                            <option value="">Seleccionar posicion...</option>
+                            <option value="Portero">Portero</option>
+                            <option value="Defensa Central">Defensa Central</option>
+                            <option value="Lateral Derecho">Lateral Derecho</option>
+                            <option value="Lateral Izquierdo">Lateral Izquierdo</option>
+                            <option value="Mediocampista Defensivo">Mediocampista Defensivo</option>
+                            <option value="Mediocampista Central">Mediocampista Central</option>
+                            <option value="Mediocampista Ofensivo">Mediocampista Ofensivo</option>
+                            <option value="Extremo Derecho">Extremo Derecho</option>
+                            <option value="Extremo Izquierdo">Extremo Izquierdo</option>
+                            <option value="Delantero Centro">Delantero Centro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dorsal">Dorsal</label>
+                        <input type="number" id="dorsal" th:field="*{dorsal}" placeholder="Ej: 10" min="1" max="99">
+                    </div>
+                    <div class="form-group">
+                        <label for="valorMercado">Valor de Mercado (EUR)</label>
+                        <input type="number" id="valorMercado" th:field="*{valorMercado}" placeholder="Ej: 50000000" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="equipoId">Equipo Actual</label>
+                        <select id="equipoId" name="equipoId">
+                            <option value="">Sin equipo</option>
+                            <option th:each="equipo : ${equipos}" th:value="${equipo.id}" th:text="${equipo.nombre}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Registrar Jugador</button>
+                </form>
+            </div>
+
+            <!-- Consultas de Ojeador -->
+            <div class="card">
+                <h2>Consultas de Ojeador</h2>
+                
+                <!-- Buscar por posicion -->
+                <div class="search-section">
+                    <form th:action="@{/jugadores/posicion}" method="get" class="search-form">
+                        <select name="posicion" required style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="">Seleccionar posicion...</option>
+                            <option value="Portero">Portero</option>
+                            <option value="Defensa Central">Defensa Central</option>
+                            <option value="Lateral Derecho">Lateral Derecho</option>
+                            <option value="Lateral Izquierdo">Lateral Izquierdo</option>
+                            <option value="Mediocampista Defensivo">Mediocampista Defensivo</option>
+                            <option value="Mediocampista Central">Mediocampista Central</option>
+                            <option value="Mediocampista Ofensivo">Mediocampista Ofensivo</option>
+                            <option value="Extremo Derecho">Extremo Derecho</option>
+                            <option value="Extremo Izquierdo">Extremo Izquierdo</option>
+                            <option value="Delantero Centro">Delantero Centro</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Buscar por Posicion</button>
+                    </form>
+                </div>
+
+                <!-- Botones de acceso rapido -->
+                <div class="search-buttons">
+                    <a th:href="@{/jugadores/mas-caro}" class="btn btn-secondary">Jugador Mas Caro</a>
+                    <a th:href="@{/jugadores/ranking}" class="btn btn-secondary">Ranking por Valor</a>
+                    <a th:href="@{/}" class="btn btn-secondary">Ver Todos</a>
+                </div>
+
+                <!-- Mostrar jugador mas caro si existe -->
+                <div th:if="${jugadorMasCaro != null}" class="highlight-box">
+                    <h3>Jugador Mas Caro de la Liga</h3>
+                    <p>
+                        <strong th:text="${jugadorMasCaro.nombre}">Nombre</strong><br>
+                        Posicion: <span th:text="${jugadorMasCaro.posicion}">Posicion</span><br>
+                        Dorsal: <span th:text="${jugadorMasCaro.dorsal}">Dorsal</span><br>
+                        Valor: <span class="value" th:text="'EUR ' + ${#numbers.formatDecimal(jugadorMasCaro.valorMercado, 0, 'COMMA', 2, 'POINT')}">Valor</span><br>
+                        Equipo: <span th:text="${jugadorMasCaro.equipo != null ? jugadorMasCaro.equipo.nombre : 'Sin equipo'}">Equipo</span>
+                    </p>
+                </div>
+
+                <!-- Mostrar historial de equipos si existe -->
+                <div th:if="${jugadorSeleccionado != null}" class="highlight-box">
+                    <h3>Historial de Equipos: <span th:text="${jugadorSeleccionado.nombre}">Jugador</span></h3>
+                    <p><strong>Equipo Actual:</strong> <span th:text="${jugadorSeleccionado.equipo != null ? jugadorSeleccionado.equipo.nombre : 'Sin equipo'}">Equipo</span></p>
+                    <div th:if="${#lists.isEmpty(historialEquipos)}">
+                        <p>Este jugador no tiene equipos anteriores registrados.</p>
+                    </div>
+                    <div th:if="${not #lists.isEmpty(historialEquipos)}">
+                        <p><strong>Equipos Anteriores:</strong></p>
+                        <ul class="historial-list">
+                            <li th:each="h : ${historialEquipos}">
+                                <strong th:text="${h.equipo.nombre}">Equipo</strong>
+                                <span th:if="${h.equipo.ciudad != null}" th:text="' (' + ${h.equipo.ciudad} + ')'">Ciudad</span>
+                                <span class="fecha-historial" th:text="' - Desde ' + ${#temporals.format(h.fechaInicio, 'dd/MM/yyyy')} + ' hasta ' + ${#temporals.format(h.fechaFin, 'dd/MM/yyyy')}">Fechas</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Mensaje de busqueda -->
+                <p th:if="${busqueda != null}" style="color: #c62828; margin: 15px 0; font-weight: bold;" th:text="${busqueda}"></p>
+            </div>
+        </div>
+
+        <!-- Lista de Jugadores -->
+        <div class="card" style="margin-top: 30px;">
+            <h2 th:text="${mostrarRanking} ? 'Ranking de Jugadores por Valor' : 'Lista de Jugadores'">Lista de Jugadores</h2>
+            <div th:if="${#lists.isEmpty(jugadores)}" class="empty-message">
+                <p>No hay jugadores registrados. Registra el primero!</p>
+            </div>
+            <table th:if="${not #lists.isEmpty(jugadores)}" class="jugadores-table">
+                <thead>
+                    <tr>
+                        <th th:if="${mostrarRanking}">#</th>
+                        <th>Nombre</th>
+                        <th>Posicion</th>
+                        <th>Dorsal</th>
+                        <th>Valor de Mercado</th>
+                        <th>Equipo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="j, iterStat : ${jugadores}">
+                        <td th:if="${mostrarRanking}">
+                            <span class="badge badge-ranking" th:text="${iterStat.index + 1}">1</span>
+                        </td>
+                        <td th:text="${j.nombre}">Nombre</td>
+                        <td><span class="badge badge-position" th:text="${j.posicion}">Posicion</span></td>
+                        <td th:text="${j.dorsal}">Dorsal</td>
+                        <td>
+                            <span class="badge badge-value" th:if="${j.valorMercado != null}" 
+                                th:text="'EUR ' + ${#numbers.formatDecimal(j.valorMercado, 0, 'COMMA', 2, 'POINT')}">Valor</span>
+                            <span th:if="${j.valorMercado == null}">-</span>
+                        </td>
+                        <td th:text="${j.equipo != null} ? ${j.equipo.nombre} : 'Sin equipo'">Equipo</td>
+                        <td class="actions">
+                            <a th:href="@{/jugadores/{id}/historial(id=${j.id})}" class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;">Historial</a>
+                            <form th:action="@{/jugadores/{id}/eliminar(id=${j.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('Estas seguro de eliminar este jugador?')">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
